@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>классно — упаковка образовательных проектов и разработка сайтов</title>
+    <!-- Ранний скрипт инициализации режима ОВЗ (защита от вспышки FOUC и Sandbox-safe Storage) -->
+    <script>
+        (function () {
+            try {
+                var raw = localStorage.getItem('ru_a11y_gost_state');
+                if (!raw) return;
+                var s = JSON.parse(raw);
+                if (s && s.active) {
+                    var r = document.documentElement;
+                    r.setAttribute('data-bvi', 'active');
+                    r.setAttribute('data-bvi-size', s.size || 'normal');
+                    r.setAttribute('data-bvi-theme', s.theme || 'white-black');
+                    r.setAttribute('data-bvi-img', s.img || 'on');
+                    r.setAttribute('data-bvi-lh', s.lh || 'normal');
+                    r.setAttribute('data-bvi-ls', s.ls || 'normal');
+                    r.setAttribute('data-bvi-font', s.font || 'sans');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        ink: '#141517',
+                        muted: '#5D6168',
+                        paper: '#FFFFFF',
+                        stone: '#F5F6F7',
+                        line: '#E4E6EA',
+                        board: {
+                            green: '#2A9D54',
+                            greenSoft: '#EAF6EE',
+                            blue: '#2563EB',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bvi-bg: #FFFFFF;
+            --bvi-surface: #F3F4F6;
+            --bvi-surface-hover: #E5E7EB;
+            --bvi-fg: #111111;
+            --bvi-muted: #27272A;
+            --bvi-border: #111111;
+            --bvi-accent: #111111;
+            --bvi-accent-fg: #FFFFFF;
+            --bvi-link: #0000CC;
+            --bvi-lh: 1.5;
+            --bvi-ls: normal;
+            --bvi-font-base: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --bvi-font: var(--bvi-font-base);
+        }
+
+        body {
+            font-family: var(--bvi-font-base);
+            color: #141517;
+            background-color: #FFFFFF;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .touch-target {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        /* Доступная ссылка быстрого перехода: скрыта в покое, появляется при фокусе с клавиатуры (Tab) */
+        .skip-link {
+            position: fixed;
+            top: -120px;
+            left: 16px;
+            z-index: 100000;
+            padding: 12px 20px;
+            background: #141517;
+            color: #FFFFFF;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: underline;
+            border: 2px solid #FFFFFF;
+            border-radius: 12px;
+            transition: top 0.15s ease;
+        }
+
+        .skip-link:focus {
+            top: 16px;
+            outline: 3px solid #2563EB;
+            outline-offset: 2px;
+        }
+
+        /* =========================================================
+           Закреплённая шапка + наложенная панель ОВЗ (без скачков)
+           ========================================================= */
+        .site-top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            width: 100%;
+            background: #FFFFFF;
+        }
+
+        .bvi-panel {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            background: #FFFFFF !important;
+            color: #141517 !important;
+            border-bottom: 1px solid #E4E6EA !important;
+            box-shadow: 0 12px 32px rgba(20, 21, 23, 0.12) !important;
+            padding: 12px 16px !important;
+            font-family: var(--bvi-font-base) !important;
+            font-size: 14px !important;
+            line-height: 1.2 !important;
+            letter-spacing: normal !important;
+            animation: bviPanelDrop 0.18s ease-out;
+        }
+
+        @keyframes bviPanelDrop {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bvi-panel * {
+            box-sizing: border-box;
+            font-family: var(--bvi-font-base) !important;
+            line-height: 1.2 !important;
+            letter-spacing: normal !important;
+        }
+
+        .bvi-panel[hidden] {
+            display: none !important;
+        }
+
+        .bvi-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .bvi-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 14px;
+        }
+
+        .bvi-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bvi-label {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #3F434A !important;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .bvi-segmented {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 14px;
+            background: #F4F5F7 !important;
+            border: 1px solid #E4E6EA !important;
+        }
+
+        .bvi-segmented--swatches {
+            gap: 6px;
+            padding: 3px 5px;
+        }
+
+        /* Зоны нажатия строго >= 44×44 px (WCAG 2.1 SC 2.5.5 AAA) */
+        .bvi-btn {
+            min-width: 44px;
+            min-height: 44px;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #141517;
+            font-weight: 600;
+            font-size: 14px !important;
+            cursor: pointer;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            text-decoration: none !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .bvi-btn:hover {
+            background: #E7E9ED;
+        }
+
+        .bvi-btn[aria-pressed="true"] {
+            background: #FFFFFF;
+            border-color: #D1D5DB;
+            color: #141517;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .bvi-btn:focus-visible {
+            outline: 3px solid #1D4ED8 !important;
+            outline-offset: 2px !important;
+        }
+
+        .bvi-btn--md { font-size: 16px !important; }
+        .bvi-btn--lg { font-size: 18px !important; }
+
+        /* Цветовые чипы: строго 44×44 px без выхода рамки наружу */
+        .bvi-swatch {
+            min-width: 44px;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px !important;
+        }
+
+        .bvi-swatch[aria-pressed="true"] {
+            border: 2.5px solid #141517 !important;
+            box-shadow: inset 0 0 0 2px #FFFFFF !important;
+        }
+
+        .bvi-theme-wb    { background: #FFFFFF !important; color: #111111 !important; border: 1.5px solid #6B7280 !important; }
+        .bvi-theme-bw    { background: #0A0A0C !important; color: #FFFFFF !important; border: 1.5px solid #0A0A0C !important; }
+        .bvi-theme-bw[aria-pressed="true"] {
+            border: 2.5px solid #2563EB !important;
+            box-shadow: inset 0 0 0 2px #FFFFFF !important;
+        }
+        .bvi-theme-blue  { background: #9DD1FF !important; color: #063462 !important; border: 1.5px solid #6FB5F2 !important; }
+        .bvi-theme-beige { background: #F7F3D6 !important; color: #3B3932 !important; border: 1.5px solid #D8CFA0 !important; }
+
+        /* Кнопка возврата к обычной версии — встроена в общий ряд справа */
+        .bvi-btn--reset {
+            margin-left: auto;
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 9999px;
+            background: #141517 !important;
+            color: #FFFFFF !important;
+            border: 1.5px solid #141517 !important;
+            font-size: 14px !important;
+            font-weight: 600;
+        }
+
+        .bvi-btn--reset:hover {
+            background: #272A2E !important;
+        }
+
+        /* Адаптивность панели на планшетах и мобильных (320px–768px) */
+        @media (max-width: 768px) {
+            .bvi-panel {
+                padding: 12px !important;
+                max-height: calc(100vh - 64px);
+                overflow-y: auto;
+            }
+
+            .bvi-toolbar {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .bvi-group {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+                width: 100%;
+            }
+
+            .bvi-segmented {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .bvi-segmented .bvi-btn {
+                flex: 1 1 0;
+                min-width: 0;
+                padding: 0 6px;
+                font-size: 13px !important;
+            }
+
+            .bvi-swatch {
+                width: auto;
+                height: 44px;
+            }
+
+            .bvi-btn--reset {
+                grid-column: 1 / -1;
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .bvi-toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =========================================================
+           Эстетичная дизайн-система режима ОВЗ (html[data-bvi="active"])
+           ========================================================= */
+        html[data-bvi="active"][data-bvi-lh="medium"] { --bvi-lh: 1.8; }
+        html[data-bvi="active"][data-bvi-lh="double"] { --bvi-lh: 2.0; }
+
+        html[data-bvi="active"][data-bvi-ls="normal"] { --bvi-ls: normal; }
+        html[data-bvi="active"][data-bvi-ls="medium"] { --bvi-ls: 0.06em; }
+        html[data-bvi="active"][data-bvi-ls="large"]  { --bvi-ls: 0.12em; }
+
+        html[data-bvi="active"][data-bvi-font="sans"]  { --bvi-font: var(--bvi-font-base); }
+        html[data-bvi="active"][data-bvi-font="serif"] { --bvi-font: Georgia, "Times New Roman", serif; }
+
+        html[data-bvi="active"][data-bvi-theme="white-black"] {
+            --bvi-bg: #FFFFFF;
+            --bvi-surface: #F3F4F6;
+            --bvi-surface-hover: #E5E7EB;
+            --bvi-fg: #111111;
+            --bvi-muted: #27272A;
+            --bvi-border: #111111;
+            --bvi-accent: #111111;
+            --bvi-accent-fg: #FFFFFF;
+            --bvi-link: #0000CC;
+        }
+
+        html[data-bvi="active"][data-bvi-theme="black-white"] {
+            --bvi-bg: #0A0A0C;
+            --bvi-surface: #18181B;
+            --bvi-surface-hover: #27272A;
+            --bvi-fg: #FFFFFF;
+            --bvi-muted: #E4E4E7;
+            --bvi-border: #D4D4D8;
+            --bvi-accent: #FFFFFF;
+            --bvi-accent-fg: #0A0A0C;
+            --bvi-link: #FFE600;
+        }
+
+        html[data-bvi="active"][data-bvi-theme="blue"] {
+            --bvi-bg: #9DD1FF;
+            --bvi-surface: #B8DEFF;
+            --bvi-surface-hover: #82C2FA;
+            --bvi-fg: #063462;
+            --bvi-muted: #0A417A;
+            --bvi-border: #063462;
+            --bvi-accent: #063462;
+            --bvi-accent-fg: #FFFFFF;
+            --bvi-link: #00104B;
+        }
+
+        html[data-bvi="active"][data-bvi-theme="beige"] {
+            --bvi-bg: #F7F3D6;
+            --bvi-surface: #EDE6BE;
+            --bvi-surface-hover: #E2D9A8;
+            --bvi-fg: #3B3932;
+            --bvi-muted: #4D4B43;
+            --bvi-border: #4D4B43;
+            --bvi-accent: #3B3932;
+            --bvi-accent-fg: #F7F3D6;
+            --bvi-link: #6E3500;
+        }
+
+        html[data-bvi="active"] [hidden] {
+            display: none !important;
+        }
+
+        html[data-bvi="active"],
+        html[data-bvi="active"] body {
+            background-color: var(--bvi-bg) !important;
+            color: var(--bvi-fg) !important;
+            font-family: var(--bvi-font) !important;
+            overflow-x: clip;
+        }
+
+        html[data-bvi="active"] body *:not(.bvi-panel):not(.bvi-panel *) {
+            font-family: var(--bvi-font) !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+
+        /* Межстрочный и межбуквенный интервалы меняются только при явном выборе > normal */
+        html[data-bvi="active"][data-bvi-lh="medium"] body main :is(p, li, td, th, label),
+        html[data-bvi="active"][data-bvi-lh="double"] body main :is(p, li, td, th, label) {
+            line-height: var(--bvi-lh) !important;
+        }
+
+        html[data-bvi="active"][data-bvi-ls="medium"] body main :is(h1, h2, h3, p, li, a, button, td, th, label, span),
+        html[data-bvi="active"][data-bvi-ls="large"] body main :is(h1, h2, h3, p, li, a, button, td, th, label, span) {
+            letter-spacing: var(--bvi-ls) !important;
+        }
+
+        /* Основные секции и обёртки */
+        html[data-bvi="active"] body .site-top-bar,
+        html[data-bvi="active"] body section,
+        html[data-bvi="active"] body main,
+        html[data-bvi="active"] body footer,
+        html[data-bvi="active"] body header,
+        html[data-bvi="active"] body #mobile-nav {
+            background-color: var(--bvi-bg) !important;
+            background-image: none !important;
+            color: var(--bvi-fg) !important;
+            border-color: var(--bvi-border) !important;
+        }
+
+        html[data-bvi="active"] body :is(h1, h2, h3, p, li, span, label, div):not(.bvi-panel):not(.bvi-panel *) {
+            color: var(--bvi-fg) !important;
+        }
+
+        html[data-bvi="active"] body .text-muted:not(.bvi-panel):not(.bvi-panel *) {
+            color: var(--bvi-muted) !important;
+        }
+
+        /* Второй уровень поверхности (--bvi-surface) и плавные скругления 24px */
+        html[data-bvi="active"] body .bvi-card {
+            background-color: var(--bvi-surface) !important;
+            background-image: none !important;
+            border: 1.5px solid var(--bvi-border) !important;
+            border-radius: 24px !important;
+        }
+
+        html[data-bvi="active"] body .bvi-card .bvi-card-inner {
+            background-color: var(--bvi-bg) !important;
+            border: 1.5px solid var(--bvi-border) !important;
+            border-radius: 24px !important;
+        }
+
+        html[data-bvi="active"] body .bvi-badge {
+            background-color: var(--bvi-bg) !important;
+            background-image: none !important;
+            color: var(--bvi-fg) !important;
+            border: 1.5px solid var(--bvi-border) !important;
+            border-radius: 9999px !important;
+        }
+
+        /* Иерархия кнопок — без лишнего подчёркивания */
+        html[data-bvi="active"] body .bvi-cta-primary {
+            background-color: var(--bvi-accent) !important;
+            background-image: none !important;
+            color: var(--bvi-accent-fg) !important;
+            border: 1.5px solid var(--bvi-accent) !important;
+            border-radius: 9999px !important;
+            text-decoration: none !important;
+            font-weight: 600 !important;
+        }
+
+        html[data-bvi="active"] body .bvi-cta-primary * {
+            color: var(--bvi-accent-fg) !important;
+            text-decoration: none !important;
+        }
+
+        html[data-bvi="active"] body .bvi-cta-secondary {
+            background-color: var(--bvi-surface) !important;
+            background-image: none !important;
+            color: var(--bvi-fg) !important;
+            border: 1.5px solid var(--bvi-border) !important;
+            border-radius: 9999px !important;
+            text-decoration: none !important;
+            font-weight: 600 !important;
+        }
+
+        html[data-bvi="active"] body .bvi-cta-secondary:hover {
+            background-color: var(--bvi-surface-hover) !important;
+        }
+
+        html[data-bvi="active"] body .bvi-cta-secondary * {
+            color: var(--bvi-fg) !important;
+            text-decoration: none !important;
+        }
+
+        /* Навигационные ссылки */
+        html[data-bvi="active"] body header a,
+        html[data-bvi="active"] body nav a,
+        html[data-bvi="active"] body footer a {
+            color: var(--bvi-fg) !important;
+            text-decoration: none !important;
+        }
+
+        html[data-bvi="active"] body header a:not(.bvi-cta-primary):not(#header-logo):hover,
+        html[data-bvi="active"] body header a:not(.bvi-cta-primary):not(#header-logo):focus-visible,
+        html[data-bvi="active"] body nav a:hover,
+        html[data-bvi="active"] body nav a:focus-visible,
+        html[data-bvi="active"] body footer a:hover,
+        html[data-bvi="active"] body footer a:focus-visible {
+            text-decoration: underline !important;
+            text-underline-offset: 4px !important;
+        }
+
+        /* Текстовые ссылки внутри контента */
+        html[data-bvi="active"] body main p a,
+        html[data-bvi="active"] body main li a:not(.bvi-cta-primary):not(.bvi-cta-secondary),
+        html[data-bvi="active"] body main td a {
+            color: var(--bvi-link) !important;
+            text-decoration: underline !important;
+            text-underline-offset: 3px !important;
+            font-weight: 600 !important;
+        }
+
+        /* Поля форм */
+        html[data-bvi="active"] body input {
+            background-color: var(--bvi-bg) !important;
+            color: var(--bvi-fg) !important;
+            border: 2px solid var(--bvi-border) !important;
+            border-radius: 12px !important;
+        }
+
+        /* Аккуратная таблица сравнения без обрезанных углов */
+        html[data-bvi="active"] body .table-scroll {
+            background-color: var(--bvi-bg) !important;
+            border: 2px solid var(--bvi-border) !important;
+            border-radius: 20px !important;
+            overflow-x: auto !important;
+        }
+
+        html[data-bvi="active"] body .table-scroll table {
+            border: none !important;
+            border-collapse: collapse !important;
+            background-color: transparent !important;
+        }
+
+        html[data-bvi="active"] body .table-scroll thead tr {
+            background-color: var(--bvi-surface) !important;
+            border-bottom: 2px solid var(--bvi-border) !important;
+        }
+
+        html[data-bvi="active"] body .table-scroll tbody tr {
+            background-color: var(--bvi-bg) !important;
+            border-bottom: 1.5px solid var(--bvi-border) !important;
+        }
+
+        html[data-bvi="active"] body .table-scroll tbody tr:last-child {
+            border-bottom: none !important;
+        }
+
+        html[data-bvi="active"] body .table-scroll tbody tr.bvi-row-highlight {
+            background-color: var(--bvi-surface) !important;
+        }
+
+        html[data-bvi="active"] body .table-scroll th,
+        html[data-bvi="active"] body .table-scroll td {
+            border: none !important;
+            background-color: transparent !important;
+            color: var(--bvi-fg) !important;
+        }
+
+        /* Всплывающее уведомление */
+        html[data-bvi="active"] body #toast > div {
+            background-color: var(--bvi-surface) !important;
+            color: var(--bvi-fg) !important;
+            border: 2px solid var(--bvi-border) !important;
+            border-radius: 16px !important;
+            opacity: 1 !important;
+        }
+
+        /* Строго возрастающее масштабирование текста (A -> A+ -> A++) */
+        html[data-bvi="active"][data-bvi-size="medium"] body main :is(p, li, label, input, td, th, .text-xs, .text-sm, .bvi-badge),
+        html[data-bvi="active"][data-bvi-size="medium"] body footer :is(p, li, a, span) {
+            font-size: 19px !important;
+        }
+
+        html[data-bvi="active"][data-bvi-size="medium"] body main :is(a, button) {
+            font-size: 18px !important;
+        }
+
+        html[data-bvi="active"][data-bvi-size="medium"] body main h1 { font-size: 58px !important; line-height: 1.14 !important; letter-spacing: var(--bvi-ls, normal) !important; }
+        html[data-bvi="active"][data-bvi-size="medium"] body main h2 { font-size: 40px !important; line-height: 1.2 !important; letter-spacing: var(--bvi-ls, normal) !important; }
+        html[data-bvi="active"][data-bvi-size="medium"] body main h3 { font-size: 28px !important; line-height: 1.26 !important; letter-spacing: var(--bvi-ls, normal) !important; }
+
+        html[data-bvi="active"][data-bvi-size="large"] body main :is(p, li, label, input, td, th, .text-xs, .text-sm, .bvi-badge),
+        html[data-bvi="active"][data-bvi-size="large"] body footer :is(p, li, a, span) {
+            font-size: 23px !important;
+        }
+
+        html[data-bvi="active"][data-bvi-size="large"] body main :is(a, button) {
+            font-size: 21px !important;
+        }
+
+        html[data-bvi="active"][data-bvi-size="large"] body main h1 { font-size: 64px !important; line-height: 1.12 !important; letter-spacing: var(--bvi-ls, normal) !important; }
+        html[data-bvi="active"][data-bvi-size="large"] body main h2 { font-size: 46px !important; line-height: 1.18 !important; letter-spacing: var(--bvi-ls, normal) !important; }
+        html[data-bvi="active"][data-bvi-size="large"] body main h3 { font-size: 32px !important; line-height: 1.24 !important; letter-spacing: var(--bvi-ls, normal) !important; }
+
+        @media (max-width: 768px) {
+            html[data-bvi="active"][data-bvi-size="medium"] body main h1 { font-size: 38px !important; }
+            html[data-bvi="active"][data-bvi-size="medium"] body main h2 { font-size: 30px !important; }
+            html[data-bvi="active"][data-bvi-size="large"] body main h1  { font-size: 44px !important; }
+            html[data-bvi="active"][data-bvi-size="large"] body main h2  { font-size: 34px !important; }
+        }
+
+        /* Стабильная шапка 44px в режиме ОВЗ */
+        html[data-bvi="active"] body header .bvi-cta-primary,
+        html[data-bvi="active"] body header nav a {
+            font-size: 15px !important;
+            line-height: 1 !important;
+        }
+
+        html[data-bvi="active"] body header .bvi-cta-primary {
+            height: 44px !important;
+            min-height: 44px !important;
+            padding: 0 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        html[data-bvi="active"] body #bvi-toggle {
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            padding: 0 !important;
+            border-radius: 9999px !important;
+            flex-shrink: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+        @media (max-width: 1023px) {
+            html[data-bvi="active"] body #burger-btn {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                min-height: 44px !important;
+                padding: 0 !important;
+                border-radius: 9999px !important;
+                flex-shrink: 0 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+        }
+
+        /* Перекомпоновка сеток в 1 колонку при 200% шрифте (Reflow WCAG 1.4.10) */
+        html[data-bvi="active"][data-bvi-size="large"] body main [class*="grid"],
+        html[data-bvi="active"][data-bvi-size="large"] body main [style*="grid-template-columns"] {
+            grid-template-columns: 1fr !important;
+        }
+
+        /* Адаптация логотипа на тёмной теме */
+        html[data-bvi="active"][data-bvi-theme="black-white"] body svg.logo-svg {
+            filter: invert(92%) hue-rotate(180deg) contrast(120%);
+        }
+
+        /* Управление изображениями и декоративной графикой — только по переключателю */
+        html[data-bvi="active"][data-bvi-img="grayscale"] img,
+        html[data-bvi="active"][data-bvi-img="grayscale"] .decor-3d {
+            filter: grayscale(100%) contrast(125%) !important;
+        }
+
+        html[data-bvi="active"][data-bvi-img="off"] img,
+        html[data-bvi="active"][data-bvi-img="off"] picture,
+        html[data-bvi="active"][data-bvi-img="off"] video,
+        html[data-bvi="active"][data-bvi-img="off"] .decor-3d {
+            display: none !important;
+        }
+
+        html[data-bvi="active"][data-bvi-img="off"] [class*="pr-20"],
+        html[data-bvi="active"][data-bvi-img="off"] [class*="pr-24"],
+        html[data-bvi="active"][data-bvi-img="off"] [class*="pr-28"],
+        html[data-bvi="active"][data-bvi-img="off"] [class*="pr-32"] {
+            padding-right: 1.75rem !important;
+        }
+    </style>
+</head>
+<body class="bg-paper text-ink selection:bg-board-greenSoft selection:text-ink">
+
+    <!-- Ссылка быстрого перехода к основному содержанию -->
+    <a href="#main-content" class="skip-link">Перейти к основному содержанию</a>
+
+    <!-- Уведомление (доступный Live Region вместо alert, строго hidden в покое) -->
+    <div id="toast" hidden role="status" aria-live="polite" aria-atomic="true" class="fixed top-20 right-4 sm:right-8 z-[70] transform -translate-y-6 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-ink text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-board-blue shrink-0" aria-hidden="true"></span>
+            <span id="toast-text"></span>
+        </div>
+    </div>
+
+    <!-- Единая закреплённая верхняя полоса: шапка + наложенная панель ОВЗ -->
+    <div class="site-top-bar">
+        <header class="bg-paper/95 backdrop-blur-sm border-b border-line relative z-50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Логотип: маркерная доска + строчное название "классно" -->
+                <a href="#main-content" id="header-logo" class="logo-group touch-target flex items-center gap-2.5 sm:gap-3 group shrink-0 rounded-xl px-1" aria-label="классно — перейти в начало страницы">
+                    <svg class="logo-svg w-8 h-8 sm:w-10 sm:h-10 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="14" y="14" width="92" height="86" rx="16" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="6"/>
+                        <path d="M14 30C14 21.1634 21.1634 14 30 14H34V24H24V34H14V30Z" fill="#7D828A"/>
+                        <path d="M106 30C106 21.1634 98.8366 14 90 14H86V24H96V34H106V30Z" fill="#7D828A"/>
+                        <path d="M14 84C14 92.8366 21.1634 100 30 100H34V90H24V80H14V84Z" fill="#7D828A"/>
+                        <path d="M106 84C106 92.8366 98.8366 100 90 100H86V90H96V80H106V84Z" fill="#7D828A"/>
+                        <path d="M35 36V80H85" stroke="#2A9D54" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path id="logo-board-curve" class="board-curve" d="M43 70C53 60 62 58 72 48L82 38" stroke="#2A9D54" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path id="logo-board-head" class="board-head" d="M70 37H83V50" stroke="#2A9D54" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="26" y="96" width="68" height="8" rx="4" fill="#C4C8CE"/>
+                        <rect x="36" y="90" width="22" height="6" rx="3" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1"/>
+                        <rect x="36" y="90" width="8" height="6" rx="2.5" fill="#1F2937"/>
+                        <rect x="62" y="90" width="22" height="6" rx="3" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1"/>
+                        <rect x="62" y="90" width="8" height="6" rx="2.5" fill="#2563EB"/>
+                    </svg>
+                    <span class="relative inline-block text-xl sm:text-2xl font-semibold tracking-tight text-ink">
+                        классно
+                        <svg id="logo-underline-svg" class="absolute -bottom-1 left-0 w-full h-[5px] overflow-visible pointer-events-none" viewBox="0 0 92 6" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                            <path id="logo-underline-path" d="M2 4.2C28 2.4 64 2.2 90 3.8" stroke="#2A9D54" stroke-width="2.6" stroke-linecap="round"
+                                  class="opacity-0 group-hover:opacity-45 [stroke-dasharray:92] [stroke-dashoffset:92] group-hover:[stroke-dashoffset:0] transition-all duration-300 ease-out"/>
+                        </svg>
+                    </span>
+                </a>
+
+                <!-- Навигация (десктоп) -->
+                <nav aria-label="Основная навигация" class="hidden lg:block">
+                    <ul class="flex items-center gap-6 text-[15px] text-muted">
+                        <li><a href="#approach" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Подход</a></li>
+                        <li><a href="#segments" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Для кого</a></li>
+                        <li><a href="#comparison" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Сравнение</a></li>
+                        <li><a href="#tariffs" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Тарифы</a></li>
+                        <li><a href="#support" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Поддержка</a></li>
+                    </ul>
+                </nav>
+
+                <!-- Кнопка ОВЗ, кнопка CTA и мобильное меню (единая высота 44px) -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button"
+                            id="bvi-toggle"
+                            class="bvi-cta-secondary touch-target w-11 h-11 rounded-full border border-line bg-stone hover:bg-line text-ink inline-flex items-center justify-center transition-colors shrink-0"
+                            aria-expanded="false"
+                            aria-controls="bvi-panel"
+                            accesskey="v"
+                            title="Версия для слабовидящих (Alt+V)"
+                            aria-label="Версия для слабовидящих">
+                        <svg class="w-5 h-5 shrink-0 text-board-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+
+                    <a href="#audit" class="bvi-cta-primary touch-target h-11 px-4 sm:px-5 rounded-full bg-ink text-white text-sm font-medium hover:bg-board-green inline-flex items-center justify-center transition-colors shrink-0 whitespace-nowrap">
+                        Обсудить проект
+                    </a>
+
+                    <button type="button"
+                            id="burger-btn"
+                            aria-expanded="false"
+                            aria-controls="mobile-nav"
+                            aria-label="Открыть меню навигации"
+                            class="bvi-cta-secondary lg:hidden touch-target w-11 h-11 rounded-full border border-line bg-stone hover:bg-line inline-flex items-center justify-center text-ink shrink-0">
+                        <span id="mobile-nav-icon" class="text-base leading-none" aria-hidden="true">☰</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Выпадающая навигация для мобильных экранов -->
+            <nav id="mobile-nav" aria-label="Мобильная навигация" hidden class="lg:hidden border-t border-line bg-paper px-5 py-4 text-base">
+                <ul class="space-y-1">
+                    <li><a href="#approach" class="mobile-nav-link touch-target flex items-center py-2 text-muted hover:text-ink">Подход</a></li>
+                    <li><a href="#segments" class="mobile-nav-link touch-target flex items-center py-2 text-muted hover:text-ink">Для кого</a></li>
+                    <li><a href="#comparison" class="mobile-nav-link touch-target flex items-center py-2 text-muted hover:text-ink">Сравнение</a></li>
+                    <li><a href="#tariffs" class="mobile-nav-link touch-target flex items-center py-2 text-muted hover:text-ink">Тарифы</a></li>
+                    <li><a href="#support" class="mobile-nav-link touch-target flex items-center py-2 text-muted hover:text-ink">Поддержка</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Панель настроек доступности (раскрывается наложением под шапкой без скачков) -->
+        <aside class="bvi-panel" id="bvi-panel" aria-label="Панель настроек доступности" hidden>
+            <div class="bvi-inner">
+                <div class="bvi-toolbar">
+                    <div class="bvi-group" role="group" aria-label="Размер шрифта">
+                        <span class="bvi-label">Размер</span>
+                        <div class="bvi-segmented">
+                            <button type="button" class="bvi-btn" data-bvi-action="size" data-bvi-val="normal" aria-pressed="true" aria-label="Обычный размер 100%">А</button>
+                            <button type="button" class="bvi-btn bvi-btn--md" data-bvi-action="size" data-bvi-val="medium" aria-pressed="false" aria-label="Увеличенный размер 150%">А+</button>
+                            <button type="button" class="bvi-btn bvi-btn--lg" data-bvi-action="size" data-bvi-val="large" aria-pressed="false" aria-label="Крупный размер 200%">А++</button>
+                        </div>
+                    </div>
+
+                    <div class="bvi-group" role="group" aria-label="Цветовая схема">
+                        <span class="bvi-label">Цвета</span>
+                        <div class="bvi-segmented bvi-segmented--swatches">
+                            <button type="button" class="bvi-btn bvi-swatch bvi-theme-wb" data-bvi-action="theme" data-bvi-val="white-black" aria-pressed="true" aria-label="Чёрным по белому" title="Чёрным по белому">Ц</button>
+                            <button type="button" class="bvi-btn bvi-swatch bvi-theme-bw" data-bvi-action="theme" data-bvi-val="black-white" aria-pressed="false" aria-label="Белым по чёрному" title="Белым по чёрному">Ц</button>
+                            <button type="button" class="bvi-btn bvi-swatch bvi-theme-blue" data-bvi-action="theme" data-bvi-val="blue" aria-pressed="false" aria-label="Тёмно-синим по голубому" title="Тёмно-синим по голубому">Ц</button>
+                            <button type="button" class="bvi-btn bvi-swatch bvi-theme-beige" data-bvi-action="theme" data-bvi-val="beige" aria-pressed="false" aria-label="Коричневым по бежевому" title="Коричневым по бежевому">Ц</button>
+                        </div>
+                    </div>
+
+                    <div class="bvi-group" role="group" aria-label="Изображения">
+                        <span class="bvi-label">Фото</span>
+                        <div class="bvi-segmented">
+                            <button type="button" class="bvi-btn" data-bvi-action="img" data-bvi-val="on" aria-pressed="true">Вкл</button>
+                            <button type="button" class="bvi-btn" data-bvi-action="img" data-bvi-val="grayscale" aria-pressed="false">Ч/Б</button>
+                            <button type="button" class="bvi-btn" data-bvi-action="img" data-bvi-val="off" aria-pressed="false">Выкл</button>
+                        </div>
+                    </div>
+
+                    <div class="bvi-group" role="group" aria-label="Гарнитура шрифта">
+                        <span class="bvi-label">Шрифт</span>
+                        <div class="bvi-segmented">
+                            <button type="button" class="bvi-btn" data-bvi-action="font" data-bvi-val="sans" aria-pressed="true">Обычный</button>
+                            <button type="button" class="bvi-btn" data-bvi-action="font" data-bvi-val="serif" aria-pressed="false">С засечками</button>
+                        </div>
+                    </div>
+
+                    <div class="bvi-group" role="group" aria-label="Межстрочный интервал">
+                        <span class="bvi-label">Строки</span>
+                        <div class="bvi-segmented">
+                            <button type="button" class="bvi-btn" data-bvi-action="lh" data-bvi-val="normal" aria-pressed="true" aria-label="Интервал 1.5">1.5</button>
+                            <button type="button" class="bvi-btn" data-bvi-action="lh" data-bvi-val="medium" aria-pressed="false" aria-label="Интервал 1.8">1.8</button>
+                            <button type="button" class="bvi-btn" data-bvi-action="lh" data-bvi-val="double" aria-pressed="false" aria-label="Интервал 2.0">2.0</button>
+                        </div>
+                    </div>
+
+                    <div class="bvi-group" role="group" aria-label="Межбуквенный интервал">
+                        <span class="bvi-label">Кернинг</span>
+                        <div class="bvi-segmented">
+                            <button type="button" class="bvi-btn" data-bvi-action="ls" data-bvi-val="normal" aria-pressed="true" aria-label="Обычный кернинг">1×</button>
+                            <button type="button" class="bvi-btn" data-bvi-action="ls" data-bvi-val="medium" aria-pressed="false" aria-label="Средний кернинг">1.5×</button>
+                            <button type="button" class="bvi-btn" data-bvi-action="ls" data-bvi-val="large" aria-pressed="false" aria-label="Большой кернинг">2×</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="bvi-btn bvi-btn--reset" id="bvi-reset-btn">
+                        Обычная версия
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <main id="main-content" tabindex="-1">
+        <!-- 1. Первый экран -->
+        <section aria-labelledby="hero-heading" class="pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+                    <div class="lg:col-span-8 space-y-6 sm:space-y-8">
+                        <h1 id="hero-heading" class="text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.03em] leading-[1.08] text-ink">
+                            Упаковываем сильные методики в сайты, которые приносят учеников, а не пылятся в портфолио
+                        </h1>
+
+                        <p class="text-base sm:text-xl text-muted leading-relaxed max-w-2xl">
+                            Вы учите, а мы делаем так, чтобы о вас узнали, поняли ценность программы и записались. Погружаемся в суть обучения, оформляем сайт по требованиям закона об образовании и берём поддержку на себя.
+                        </p>
+
+                        <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+                            <a href="#audit" class="bvi-cta-primary touch-target px-7 py-4 rounded-full bg-board-green text-white text-sm sm:text-base font-medium inline-flex items-center justify-center text-center hover:opacity-95 transition-opacity">
+                                Получить разбор проекта
+                            </a>
+                            <a href="#tariffs" class="bvi-cta-secondary touch-target px-7 py-4 rounded-full bg-stone text-ink text-sm sm:text-base font-medium inline-flex items-center justify-center text-center hover:bg-line transition-colors">
+                                Форматы и цены
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Конкретные факты -->
+                    <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4">
+                        <article class="bvi-card p-5 pr-24 rounded-3xl bg-stone relative overflow-hidden space-y-1">
+                            <svg class="decor-3d bg-3d-icon absolute -right-12 -bottom-12 -rotate-6 w-36 h-36 pointer-events-none select-none opacity-65" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="atm-hero-1a" x1="25" y1="25" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#C6DCF8"/>
+                                        <stop offset="50%" stop-color="#C3E6D2"/>
+                                        <stop offset="100%" stop-color="#D7D0F5"/>
+                                    </linearGradient>
+                                    <linearGradient id="atm-hero-1b" x1="45" y1="45" x2="145" y2="145" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#89B4F2"/>
+                                        <stop offset="100%" stop-color="#9A8CE8"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="94" cy="94" r="68" fill="url(#atm-hero-1a)"/>
+                                <circle cx="94" cy="94" r="46" fill="url(#atm-hero-1b)" fill-opacity="0.32"/>
+                                <path d="M94 60V94L116 108" stroke="url(#atm-hero-1b)" stroke-opacity="0.6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <h2 class="text-xl sm:text-2xl font-semibold text-ink relative z-10">от 2 дней</h2>
+                            <p class="text-xs sm:text-sm text-muted relative z-10">запуск сайта под первый поток или старт курса с нуля</p>
+                        </article>
+                        <article class="bvi-card p-5 pr-24 rounded-3xl bg-stone relative overflow-hidden space-y-1">
+                            <svg class="decor-3d bg-3d-icon absolute -right-12 -bottom-12 -rotate-6 w-36 h-36 pointer-events-none select-none opacity-65" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="atm-hero-2a" x1="25" y1="25" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#D7D0F5"/>
+                                        <stop offset="50%" stop-color="#C6DCF8"/>
+                                        <stop offset="100%" stop-color="#C3E6D2"/>
+                                    </linearGradient>
+                                    <linearGradient id="atm-hero-2b" x1="55" y1="55" x2="135" y2="135" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#87D4AA"/>
+                                        <stop offset="100%" stop-color="#83B3F2"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M92 24L148 45V84C148 118 124 146 92 158C60 146 36 118 36 84V45L92 24Z" fill="url(#atm-hero-2a)"/>
+                                <path d="M92 42L132 57V84C132 108 115 128 92 138C69 128 52 108 52 84V57L92 42Z" fill="url(#atm-hero-2b)" fill-opacity="0.35"/>
+                            </svg>
+                            <h2 class="text-xl sm:text-2xl font-semibold text-ink relative z-10">всё по закону</h2>
+                            <p class="text-xs sm:text-sm text-muted relative z-10">оформляем обязательные разделы, оферту и документы для проверок</p>
+                        </article>
+                        <article class="bvi-card p-5 pr-24 rounded-3xl bg-stone relative overflow-hidden space-y-1">
+                            <svg class="decor-3d bg-3d-icon absolute -right-11 -bottom-11 -rotate-6 w-36 h-36 pointer-events-none select-none opacity-65" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="atm-hero-3" x1="25" y1="160" x2="160" y2="25" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#C3E6D2"/>
+                                        <stop offset="50%" stop-color="#D7D0F5"/>
+                                        <stop offset="100%" stop-color="#C6DCF8"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect x="30" y="102" width="32" height="64" rx="16" fill="url(#atm-hero-3)" fill-opacity="0.72"/>
+                                <rect x="74" y="70" width="32" height="96" rx="16" fill="url(#atm-hero-3)" fill-opacity="0.86"/>
+                                <rect x="118" y="34" width="32" height="132" rx="16" fill="url(#atm-hero-3)"/>
+                            </svg>
+                            <h2 class="text-xl sm:text-2xl font-semibold text-ink relative z-10">растём вместе</h2>
+                            <p class="text-xs sm:text-sm text-muted relative z-10">берём на себя хостинг, обновление расписания и развитие сайта</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Продуктовое партнёрство вместо формального ТЗ -->
+        <section id="approach" aria-labelledby="approach-heading" class="py-16 sm:py-24 border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-12 sm:space-y-14">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                    <div class="lg:col-span-5">
+                        <h2 id="approach-heading" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight">
+                            Не просто исполнители по ТЗ, а партнёр по запуску и росту
+                        </h2>
+                    </div>
+                    <div class="lg:col-span-7 space-y-4 text-base sm:text-lg text-muted leading-relaxed">
+                        <p>
+                            Когда запускается новый курс, репетиторский центр или частная школа, цена каждой ошибки слишком высока. Обычный подрядчик работает формально: берёт ТЗ, натягивает сырой текст на типовой шаблон и исчезает после сдачи, оставляя вас один на один с пустой страницей без заявок.
+                        </p>
+                        <p class="text-ink font-medium">
+                            Мы строим работу иначе: переводим учебные планы на язык понятных результатов для родителей и учеников, оформляем документы по закону РФ и передаём сайт с простой панелью управления, где вы сами обновите расписание за 5 минут.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4 ключевых отличия -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                    <article class="bvi-card p-7 sm:p-8 pr-28 sm:pr-32 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-14 -bottom-14 -rotate-6 w-44 h-44 sm:w-48 sm:h-48 pointer-events-none select-none opacity-65" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-1a" x1="25" y1="25" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C8DCF8"/>
+                                    <stop offset="50%" stop-color="#C4E6D3"/>
+                                    <stop offset="100%" stop-color="#D8D2F5"/>
+                                </linearGradient>
+                                <linearGradient id="atm-1b" x1="50" y1="40" x2="150" y2="150" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#8AB4F4"/>
+                                    <stop offset="100%" stop-color="#A697EE"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="46" y="42" width="112" height="112" rx="34" transform="rotate(14 46 42)" fill="url(#atm-1a)"/>
+                            <rect x="64" y="60" width="84" height="84" rx="26" transform="rotate(-10 64 60)" fill="url(#atm-1b)" fill-opacity="0.34"/>
+                            <circle cx="102" cy="102" r="30" fill="url(#atm-1b)" fill-opacity="0.38"/>
+                        </svg>
+                        <h3 class="text-lg sm:text-xl font-semibold tracking-tight relative z-10">Погружение в ваш продукт</h3>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed relative z-10">
+                            Не ждём готовых текстов от методистов. Сами разбираемся в вашей аудитории и программе, чтобы превратить экспертизу преподавателей в понятное предложение с регулярным набором учеников.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-7 sm:p-8 pr-28 sm:pr-32 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-14 -bottom-14 -rotate-6 w-44 h-44 sm:w-48 sm:h-48 pointer-events-none select-none opacity-65" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-2a" x1="30" y1="25" x2="175" y2="180" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#D5CEF5"/>
+                                    <stop offset="52%" stop-color="#C6DCF8"/>
+                                    <stop offset="100%" stop-color="#C3E6D2"/>
+                                </linearGradient>
+                                <linearGradient id="atm-2b" x1="65" y1="50" x2="165" y2="165" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#8AD5AB"/>
+                                    <stop offset="50%" stop-color="#87B5F3"/>
+                                    <stop offset="100%" stop-color="#A696ED"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="34" y="28" width="114" height="136" rx="30" fill="url(#atm-2a)"/>
+                            <path d="M122 58L170 76V109C170 138 150 162 122 172C94 162 74 138 74 109V76L122 58Z" fill="url(#atm-2b)" fill-opacity="0.5"/>
+                        </svg>
+                        <h3 class="text-lg sm:text-xl font-semibold tracking-tight relative z-10">Смыслы и защита от штрафов</h3>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed relative z-10">
+                            Показываем ценность обучения родителям и параллельно собираем обязательный раздел «Сведения об образовательной организации» по правилам Рособрнадзора.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-7 sm:p-8 pr-28 sm:pr-32 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-14 -bottom-14 -rotate-6 w-44 h-44 sm:w-48 sm:h-48 pointer-events-none select-none opacity-65" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-3a" x1="25" y1="35" x2="180" y2="175" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C3E6D2"/>
+                                    <stop offset="50%" stop-color="#C7DDF8"/>
+                                    <stop offset="100%" stop-color="#D8D1F5"/>
+                                </linearGradient>
+                                <linearGradient id="atm-3b" x1="40" y1="40" x2="170" y2="170" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#87B5F3"/>
+                                    <stop offset="100%" stop-color="#A696ED"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="34" y="44" width="142" height="50" rx="25" fill="url(#atm-3a)"/>
+                            <circle cx="150" cy="69" r="17" fill="url(#atm-3b)" fill-opacity="0.48"/>
+                            <rect x="34" y="110" width="142" height="50" rx="25" fill="url(#atm-3a)" fill-opacity="0.82"/>
+                            <circle cx="60" cy="135" r="17" fill="url(#atm-3b)" fill-opacity="0.48"/>
+                        </svg>
+                        <h3 class="text-lg sm:text-xl font-semibold tracking-tight relative z-10">Индивидуальный дизайн и простое управление</h3>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed relative z-10">
+                            Делаем аккуратный дизайн под характер вашей школы без шаблонов. При этом вы или администратор можете сами поменять цены, даты потоков или преподавателей, не ломая вёрстку.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-7 sm:p-8 pr-28 sm:pr-32 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-14 -bottom-14 -rotate-6 w-44 h-44 sm:w-48 sm:h-48 pointer-events-none select-none opacity-65" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-4" x1="30" y1="175" x2="175" y2="30" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C6DCF8"/>
+                                    <stop offset="50%" stop-color="#D7D0F5"/>
+                                    <stop offset="100%" stop-color="#C2E6D1"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="34" y="116" width="38" height="66" rx="19" fill="url(#atm-4)" fill-opacity="0.72"/>
+                            <rect x="83" y="80" width="38" height="102" rx="19" fill="url(#atm-4)" fill-opacity="0.86"/>
+                            <rect x="132" y="40" width="38" height="142" rx="19" fill="url(#atm-4)"/>
+                        </svg>
+                        <h3 class="text-lg sm:text-xl font-semibold tracking-tight relative z-10">Рост вместе с вашим проектом</h3>
+                        <p class="text-sm sm:text-base text-muted leading-relaxed relative z-10">
+                            Стартуем с решения текущих задач без раздутого бюджета. Когда репетитор или студия вырастает в многопрофильный центр, мы расширяем сайт без смены подрядчика.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Кому подходит -->
+        <section id="segments" aria-labelledby="segments-heading" class="py-16 sm:py-24 border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
+                <div class="max-w-2xl space-y-3">
+                    <h2 id="segments-heading" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em]">
+                        С кем работаем
+                    </h2>
+                    <p class="text-base text-muted">
+                        Подстраиваем объём работ и бюджет под текущую стадию — от первого набора в мини-группы с нуля до многопрофильной школы.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <article class="bvi-card p-7 pr-24 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-12 -bottom-12 -rotate-6 w-40 h-40 pointer-events-none select-none opacity-65" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-seg-1a" x1="25" y1="25" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C6DCF8"/>
+                                    <stop offset="50%" stop-color="#C3E6D2"/>
+                                    <stop offset="100%" stop-color="#D8D1F5"/>
+                                </linearGradient>
+                                <linearGradient id="atm-seg-1b" x1="45" y1="45" x2="145" y2="145" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#86B4F3"/>
+                                    <stop offset="100%" stop-color="#9E8EEB"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="26" y="26" width="132" height="132" rx="34" fill="url(#atm-seg-1a)"/>
+                            <circle cx="92" cy="72" r="22" fill="url(#atm-seg-1b)" fill-opacity="0.46"/>
+                            <path d="M52 134C52 114 70 102 92 102C114 102 132 114 132 134C132 141 126 146 119 146H65C58 146 52 141 52 134Z" fill="url(#atm-seg-1b)" fill-opacity="0.46"/>
+                        </svg>
+                        <h3 class="text-lg font-semibold relative z-10">Репетиторы и авторы мини-курсов</h3>
+                        <p class="text-sm text-muted leading-relaxed relative z-10">
+                            Когда сайта ещё нет или он устарел, бюджет на запуск ограничен, а записывать учеников через личные переписки уже тяжело. Собираем понятную страницу с программой, отзывами и записью на пробный урок.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-7 pr-24 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-12 -bottom-12 -rotate-6 w-40 h-40 pointer-events-none select-none opacity-65" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-seg-2" x1="25" y1="25" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#D6CFF5"/>
+                                    <stop offset="50%" stop-color="#C6DCF8"/>
+                                    <stop offset="100%" stop-color="#C3E6D2"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="28" y="32" width="128" height="34" rx="17" fill="url(#atm-seg-2)"/>
+                            <rect x="28" y="76" width="128" height="34" rx="17" fill="url(#atm-seg-2)" fill-opacity="0.86"/>
+                            <rect x="28" y="120" width="128" height="34" rx="17" fill="url(#atm-seg-2)" fill-opacity="0.72"/>
+                        </svg>
+                        <h3 class="text-lg font-semibold relative z-10">Онлайн-школы, кружки и студии</h3>
+                        <p class="text-sm text-muted leading-relaxed relative z-10">
+                            Когда направлений уже несколько, но заявки обходятся дорого, а документы на сайте оформлены хаотично. Выстраиваем линейку курсов, подключаем приём заявок и оформляем все обязательные документы.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-7 pr-24 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-12 -bottom-12 -rotate-6 w-40 h-40 pointer-events-none select-none opacity-65" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-seg-3" x1="25" y1="25" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C3E6D2"/>
+                                    <stop offset="50%" stop-color="#D7D0F5"/>
+                                    <stop offset="100%" stop-color="#C6DCF8"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M92 28L156 66H28L92 28Z" fill="url(#atm-seg-3)"/>
+                            <rect x="42" y="74" width="24" height="78" rx="12" fill="url(#atm-seg-3)"/>
+                            <rect x="80" y="74" width="24" height="78" rx="12" fill="url(#atm-seg-3)"/>
+                            <rect x="118" y="74" width="24" height="78" rx="12" fill="url(#atm-seg-3)"/>
+                        </svg>
+                        <h3 class="text-lg font-semibold relative z-10">Частные школы, НКО и центры</h3>
+                        <p class="text-sm text-muted leading-relaxed relative z-10">
+                            Когда нужно развести несколько направлений (школа, курсы, экстернат, фонд) для разных аудиторий, оформить портал уровня сильных академических школ и закрыть требования Рособрнадзора.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Сравнение с альтернативами -->
+        <section id="comparison" aria-labelledby="comparison-heading" class="py-16 sm:py-24 border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-10">
+                <div class="max-w-2xl space-y-3">
+                    <h2 id="comparison-heading" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em]">
+                        Почему не конструктор, <span lang="en">GetCourse</span> или обычный фрилансер
+                    </h2>
+                    <p class="text-base text-muted">
+                        Конструкторы заставляют основателя работать верстальщиком, а классические студии слишком дороги и не знают специфику образования.
+                    </p>
+                </div>
+
+                <div class="table-scroll overflow-x-auto rounded-3xl border border-line" role="region" aria-labelledby="comparison-caption" tabindex="0">
+                    <table class="w-full text-left border-collapse min-w-[780px]">
+                        <caption id="comparison-caption" class="sr-only">
+                            Сравнение создания сайта на конструкторе, учебных платформах, у фрилансеров, в веб-студиях и в «классно»
+                        </caption>
+                        <thead>
+                            <tr class="bg-stone border-b border-line text-xs sm:text-sm font-semibold text-ink">
+                                <th scope="col" class="py-4 px-5 w-1/5">Вариант</th>
+                                <th scope="col" class="py-4 px-5 w-1/5">Визуал и доверие</th>
+                                <th scope="col" class="py-4 px-5 w-1/5">Методики и закон РФ</th>
+                                <th scope="col" class="py-4 px-5 w-1/5">Запуск и бюджет</th>
+                                <th scope="col" class="py-4 px-5 w-1/5">Правки и поддержка</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line text-xs sm:text-sm text-muted">
+                            <tr>
+                                <th scope="row" class="py-4 px-5 font-medium text-ink">Конструкторы (<span lang="en">Tilda, Wix</span>)</th>
+                                <td class="py-4 px-5">Шаблонный вид, сайт легко спутать с десятками других курсов.</td>
+                                <td class="py-4 px-5">Нет: тексты и обязательные разделы по закону вы делаете сами.</td>
+                                <td class="py-4 px-5">Низкая подписка, но недели личного времени основателя.</td>
+                                <td class="py-4 px-5">Вся рутина, хостинг и правки ложатся на команду школы.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" class="py-4 px-5 font-medium text-ink">Учебные платформы (<span lang="en">GetCourse</span>)</th>
+                                <td class="py-4 px-5">Типовой инфобизнесовый дизайн, слабо подходит частным школам.</td>
+                                <td class="py-4 px-5">Заточены под уроки и оплаты, а не под витрину и проверки.</td>
+                                <td class="py-4 px-5">Быстро внутри платформы, сложно под нестандартные задачи.</td>
+                                <td class="py-4 px-5">Любой шаг влево от шаблона требует дорогого техспециалиста.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" class="py-4 px-5 font-medium text-ink">Фрилансеры с бирж</th>
+                                <td class="py-4 px-5">Устаревшие шаблоны или сырой дизайн без учёта обучения.</td>
+                                <td class="py-4 px-5">Работа строго по вашему ТЗ без погружения в программы.</td>
+                                <td class="py-4 px-5">От 5 000 до 50 000 ₽, но сроки и результат непредсказуемы.</td>
+                                <td class="py-4 px-5">Разовая сдача: подрядчик пропадает, код сложно править.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" class="py-4 px-5 font-medium text-ink">Классические веб-студии</th>
+                                <td class="py-4 px-5">Сильный индивидуальный дизайн.</td>
+                                <td class="py-4 px-5">Долгое погружение за ваш счёт, редко знают законы образования.</td>
+                                <td class="py-4 px-5">От 120 000–150 000 ₽ за лендинг, сроки от 1–2 месяцев.</td>
+                                <td class="py-4 px-5">Поддержка стоит от 10 000–15 000 ₽/мес. даже за мелочи.</td>
+                            </tr>
+                            <tr class="bvi-row-highlight bg-board-greenSoft/60 text-ink">
+                                <th scope="row" class="py-5 px-5 font-semibold">
+                                    <span class="inline-flex items-center gap-2">
+                                        <svg class="logo-svg w-5 h-5 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <rect x="14" y="14" width="92" height="86" rx="16" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="7"/>
+                                            <path d="M35 36V80H85" stroke="#2A9D54" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M43 70C53 60 62 58 72 48L82 38" stroke="#2A9D54" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M70 37H83V50" stroke="#2A9D54" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <rect x="26" y="96" width="68" height="8" rx="4" fill="#9CA3AF"/>
+                                        </svg>
+                                        <span>классно</span>
+                                    </span>
+                                </th>
+                                <td class="py-5 px-5 font-medium">Индивидуальный дизайн под характер проекта: от уютной студии до уровня топовых школ.</td>
+                                <td class="py-5 px-5 font-medium">Упаковка программ + сборка раздела «Сведения» по закону РФ.</td>
+                                <td class="py-5 px-5 font-medium">Быстро за счёт отработанных процессов; старт от 5 000 ₽.</td>
+                                <td class="py-5 px-5 font-medium">Простая админка для правок + подписка на всю цифровую рутину.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Тарифы -->
+        <section id="tariffs" aria-labelledby="tariffs-heading" class="py-16 sm:py-24 border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+                <div class="max-w-2xl space-y-3">
+                    <h2 id="tariffs-heading" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em]">
+                        Три формата под задачи и масштаб школы
+                    </h2>
+                    <p class="text-base text-muted">
+                        Можно начать с компактного одностраничника для проверки спроса, а по мере роста расширить сайт до полноценного портала.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+                    <!-- Пакет 1 -->
+                    <article class="bvi-card p-7 sm:p-8 rounded-3xl border border-line bg-paper flex flex-col justify-between space-y-8">
+                        <div class="space-y-5">
+                            <div>
+                                <span class="text-xs font-medium text-muted">Репетитору или для запуска курса</span>
+                            </div>
+
+                            <h3 class="text-2xl font-semibold tracking-tight"><span aria-hidden="true">🚀 </span>Быстрый старт</h3>
+
+                            <div class="pt-1 pb-3 border-b border-line">
+                                <div class="flex items-center flex-wrap gap-2.5">
+                                    <span class="text-3xl font-semibold tracking-tight">5 000 ₽</span>
+                                    <span class="text-base text-muted line-through" aria-label="Старая цена 15 000 рублей">15 000 ₽</span>
+                                    <span class="bvi-badge px-2.5 py-0.5 rounded-full bg-blue-50 text-board-blue text-xs font-semibold whitespace-nowrap">−65%</span>
+                                </div>
+                                <div class="text-xs text-muted mt-1.5">Срок запуска: 1–2 дня</div>
+                            </div>
+
+                            <p class="text-sm text-muted leading-relaxed">
+                                Аккуратный одностраничный сайт по вашим готовым текстам и фото, чтобы уйти от продаж в личных переписках.
+                            </p>
+
+                            <ul class="space-y-2.5 text-sm text-ink">
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Одностраничный сайт (до 6 блоков)</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Удобное отображение на смартфонах</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Форма заявки и кнопки мессенджеров</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Подключение домена и хостинга</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>1 круг правок после сборки</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="space-y-3 pt-4 border-t border-line">
+                            <div class="text-xs text-muted">Дальнейшая поддержка: 3 500 ₽/мес. (по желанию)</div>
+                            <button type="button" onclick="selectTariff('Быстрый старт')" class="bvi-cta-secondary touch-target w-full py-3.5 px-5 rounded-full bg-stone hover:bg-line text-ink text-sm font-medium transition-colors">
+                                Выбрать «Быстрый старт»
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Пакет 2 -->
+                    <article class="bvi-card p-7 sm:p-8 rounded-3xl bg-board-greenSoft/75 flex flex-col justify-between space-y-8 relative">
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-medium text-board-green">Основной выбор школ и студий</span>
+                                <span class="bvi-badge px-3 py-1 rounded-full bg-board-green/15 text-board-green text-xs font-semibold whitespace-nowrap">Хит <span aria-hidden="true">🔥</span></span>
+                            </div>
+
+                            <h3 class="text-2xl font-semibold tracking-tight"><span aria-hidden="true">📦 </span>Упаковка и набор</h3>
+
+                            <div class="pt-1 pb-3 border-b border-board-green/15">
+                                <div class="text-3xl font-semibold tracking-tight">25 000 – 35 000 ₽</div>
+                                <div class="text-xs text-muted mt-1.5">Срок запуска: 5–7 дней</div>
+                            </div>
+
+                            <p class="text-sm text-muted leading-relaxed">
+                                Проводим интервью, сами пишем понятные тексты под вашу аудиторию, оформляем базовые документы и связываем сайт с <span lang="en">CRM</span>.
+                            </p>
+
+                            <ul class="space-y-2.5 text-sm text-ink">
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Проработка смыслов и отличий от конкурентов</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Сайт до 10 блоков или 3–4 страницы</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Оформление программ в модули и результаты</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Оферта и согласие на обработку данных</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>Связка с системой заявок, аналитикой и картами (Яндекс, 2ГИС)</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-green font-semibold" aria-hidden="true">✓</span><span>2 круга правок + 1-й месяц поддержки в подарок</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="space-y-3 pt-4 border-t border-board-green/15">
+                            <div class="text-xs text-muted">Поддержка со 2-го месяца: 6 000 ₽/мес. + скидка 40% на переход к экосистеме</div>
+                            <button type="button" onclick="selectTariff('Упаковка и набор')" class="bvi-cta-primary touch-target w-full py-3.5 px-5 rounded-full bg-ink hover:bg-board-green text-white text-sm font-medium transition-colors">
+                                Выбрать «Упаковка и набор»
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Пакет 3 -->
+                    <article class="bvi-card p-7 sm:p-8 rounded-3xl border border-line bg-paper flex flex-col justify-between space-y-8">
+                        <div class="space-y-5">
+                            <div class="space-y-2">
+                                <span class="text-xs font-medium text-board-blue">Частным школам, НКО и центрам</span>
+                                <h3 class="text-2xl font-semibold tracking-tight"><span aria-hidden="true">🏫 </span>Образовательная экосистема</h3>
+                            </div>
+
+                            <div class="pt-1 pb-3 border-b border-line">
+                                <div class="text-3xl font-semibold tracking-tight">от 120 000 ₽</div>
+                                <div class="text-xs text-muted mt-1.5">Срок разработки: от 2 недель (поэтапно)</div>
+                            </div>
+
+                            <p class="text-sm text-muted leading-relaxed">
+                                Многостраничный портал с несколькими направлениями, дизайном уровня топовых школ и полным разделом для Рособрнадзора.
+                            </p>
+
+                            <ul class="space-y-2.5 text-sm text-ink">
+                                <li class="flex items-start gap-2.5"><span class="text-board-blue font-semibold" aria-hidden="true">✓</span><span>Продуманная структура под разные аудитории</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-blue font-semibold" aria-hidden="true">✓</span><span>Индивидуальный фирменный стиль сайта</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-blue font-semibold" aria-hidden="true">✓</span><span>Упаковка преподавателей и пути поступления</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-blue font-semibold" aria-hidden="true">✓</span><span>Раздел «Сведения об образовательной организации» по правилам проверок</span></li>
+                                <li class="flex items-start gap-2.5"><span class="text-board-blue font-semibold" aria-hidden="true">✓</span><span>Удобная админка для команды + 3 круга правок</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="space-y-3 pt-4 border-t border-line">
+                            <div class="text-xs text-muted">Выделенное сопровождение и развитие: от 15 000 ₽/мес.</div>
+                            <button type="button" onclick="selectTariff('Образовательная экосистема')" class="bvi-cta-secondary touch-target w-full py-3.5 px-5 rounded-full bg-blue-50/80 hover:bg-blue-100/80 text-board-blue text-sm font-medium transition-colors">
+                                Обсудить проект
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Подписка и сопровождение -->
+        <section id="support" aria-labelledby="support-heading" class="py-16 sm:py-24 border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-10 sm:space-y-12">
+                <div class="max-w-2xl space-y-3">
+                    <h2 id="support-heading" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em]">
+                        После запуска не бросаем: берём всю цифровую рутину на себя
+                    </h2>
+                    <p class="text-base text-muted leading-relaxed">
+                        В образовании постоянно меняются даты потоков, расписание, цены и состав педагогов. Чтобы вам не приходилось каждый раз искать программиста или разбираться в настройках серверов, мы ведём проект по подписке.
+                    </p>
+                </div>
+
+                <div class="bvi-card p-6 sm:p-8 rounded-3xl border border-line bg-paper space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-line">
+                        <h3 class="text-base sm:text-lg font-semibold text-ink">Три уровня ежемесячной подписки</h3>
+                        <div class="text-xs sm:text-sm text-board-green font-medium">Единый счёт за хостинг, правки и порядок на сайте</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 md:divide-x md:divide-line">
+                        <div class="space-y-2">
+                            <div class="text-xs font-medium text-muted">Для репетиторов и лендингов</div>
+                            <div class="text-2xl font-semibold text-ink">3 500 ₽ <span class="text-sm font-normal text-muted">/ мес.</span></div>
+                            <p class="text-sm text-muted leading-relaxed pt-1">
+                                Хостинг и домен, резервные копии, защита от сбоев и мелкие правки расписания или цен 1–2 раза в месяц.
+                            </p>
+                        </div>
+
+                        <div class="md:pl-8 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-medium text-board-blue">Для онлайн-школ и студий</span>
+                            </div>
+                            <div class="text-2xl font-semibold text-ink">6 000 ₽ <span class="text-sm font-normal text-muted">/ мес.</span></div>
+                            <p class="text-sm text-muted leading-relaxed pt-1">
+                                Регулярное обновление потоков и тарифов, ведение карточек на Яндекс Картах и в 2ГИС, добавление новых курсов и отзывов.
+                            </p>
+                        </div>
+
+                        <div class="md:pl-8 space-y-2">
+                            <div class="text-xs font-medium text-muted">Для частных школ и центров</div>
+                            <div class="text-2xl font-semibold text-ink">от 15 000 ₽ <span class="text-sm font-normal text-muted">/ мес.</span></div>
+                            <p class="text-sm text-muted leading-relaxed pt-1">
+                                Выделенная подписка для редакции: публикация приказов и отчётов для проверок, развитие новых разделов портала.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <article class="bvi-card p-6 pr-20 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-11 -bottom-11 -rotate-6 w-36 h-36 pointer-events-none select-none opacity-65" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-sup-1a" x1="20" y1="20" x2="145" y2="145" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C6DCF8"/>
+                                    <stop offset="50%" stop-color="#C3E6D2"/>
+                                    <stop offset="100%" stop-color="#D7D0F5"/>
+                                </linearGradient>
+                                <linearGradient id="atm-sup-1b" x1="30" y1="40" x2="70" y2="120" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#86B4F3"/>
+                                    <stop offset="100%" stop-color="#85D3A8"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="24" y="30" width="116" height="46" rx="21" fill="url(#atm-sup-1a)"/>
+                            <circle cx="50" cy="53" r="9" fill="url(#atm-sup-1b)" fill-opacity="0.5"/>
+                            <rect x="24" y="86" width="116" height="46" rx="21" fill="url(#atm-sup-1a)" fill-opacity="0.82"/>
+                            <circle cx="50" cy="109" r="9" fill="url(#atm-sup-1b)" fill-opacity="0.5"/>
+                        </svg>
+                        <h3 class="text-base font-semibold relative z-10">Хостинг, домен и защита</h3>
+                        <p class="text-sm text-muted leading-relaxed relative z-10">
+                            Сами продлеваем домен и хостинг, следим за скоростью загрузки, делаем резервные копии и защищаем формы заявок от спама. Сайт работает стабильно 24/7.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-6 pr-20 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-11 -bottom-11 -rotate-6 w-36 h-36 pointer-events-none select-none opacity-65" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-sup-2a" x1="20" y1="20" x2="145" y2="145" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#D7D0F5"/>
+                                    <stop offset="50%" stop-color="#C6DCF8"/>
+                                    <stop offset="100%" stop-color="#C3E6D2"/>
+                                </linearGradient>
+                                <linearGradient id="atm-sup-2b" x1="40" y1="50" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#87B5F3"/>
+                                    <stop offset="100%" stop-color="#A696ED"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="26" y="30" width="114" height="110" rx="28" fill="url(#atm-sup-2a)"/>
+                            <circle cx="62" cy="74" r="11" fill="url(#atm-sup-2b)" fill-opacity="0.45"/>
+                            <circle cx="102" cy="74" r="11" fill="url(#atm-sup-2b)" fill-opacity="0.45"/>
+                            <circle cx="62" cy="110" r="11" fill="url(#atm-sup-2b)" fill-opacity="0.45"/>
+                            <circle cx="102" cy="110" r="11" fill="url(#atm-sup-2b)" fill-opacity="0.45"/>
+                        </svg>
+                        <h3 class="text-base font-semibold relative z-10">Регулярное обновление контента</h3>
+                        <p class="text-sm text-muted leading-relaxed relative z-10">
+                            Оперативно меняем даты новых наборов, стоимость обучения, расписание групп, добавляем фото с занятий, отзывы и новых преподавателей по вашему сообщению в мессенджере.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-6 pr-20 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-11 -bottom-11 -rotate-6 w-36 h-36 pointer-events-none select-none opacity-65" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-sup-3a" x1="20" y1="20" x2="145" y2="145" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C3E6D2"/>
+                                    <stop offset="50%" stop-color="#D7D0F5"/>
+                                    <stop offset="100%" stop-color="#C6DCF8"/>
+                                </linearGradient>
+                                <linearGradient id="atm-sup-3b" x1="45" y1="35" x2="105" y2="95" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#86B4F3"/>
+                                    <stop offset="100%" stop-color="#9F8EEB"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M74 14C46 14 24 36 24 64C24 99 74 134 74 134C74 134 124 99 124 64C124 36 102 14 74 14Z" fill="url(#atm-sup-3a)"/>
+                            <circle cx="74" cy="62" r="20" fill="url(#atm-sup-3b)" fill-opacity="0.45"/>
+                        </svg>
+                        <h3 class="text-base font-semibold relative z-10">Карточки на картах и в поиске</h3>
+                        <p class="text-sm text-muted leading-relaxed relative z-10">
+                            Оформляем и поддерживаем карточки вашей школы или студии в Яндекс Картах, 2ГИС и <span lang="en">Google</span>: актуализируем часы работы, фото и следим, чтобы ученики легко находили адрес.
+                        </p>
+                    </article>
+
+                    <article class="bvi-card p-6 pr-20 rounded-3xl bg-stone relative overflow-hidden space-y-3">
+                        <svg class="decor-3d bg-3d-icon absolute -right-11 -bottom-11 -rotate-6 w-36 h-36 pointer-events-none select-none opacity-65" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="atm-sup-4a" x1="20" y1="145" x2="145" y2="20" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#C6DCF8"/>
+                                    <stop offset="50%" stop-color="#C3E6D2"/>
+                                    <stop offset="100%" stop-color="#D7D0F5"/>
+                                </linearGradient>
+                                <linearGradient id="atm-sup-4b" x1="40" y1="60" x2="120" y2="130" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#87D4AA"/>
+                                    <stop offset="100%" stop-color="#84B3F2"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M24 48C24 37 33 28 44 28H72L86 42H124C135 42 144 51 144 62V124C144 135 135 144 124 144H44C33 144 24 135 24 124V48Z" fill="url(#atm-sup-4a)"/>
+                            <rect x="44" y="64" width="80" height="62" rx="18" fill="url(#atm-sup-4b)" fill-opacity="0.38"/>
+                        </svg>
+                        <h3 class="text-base font-semibold relative z-10">Актуальность для проверок</h3>
+                        <p class="text-sm text-muted leading-relaxed relative z-10">
+                            Помогаем вовремя обновлять приказы, программы и отчёты в разделе «Сведения об образовательной организации», чтобы на проверках всё было в порядке.
+                        </p>
+                    </article>
+                </div>
+
+                <div class="bvi-card p-6 sm:p-8 rounded-3xl bg-stone flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <h3 class="text-base font-semibold text-ink">Выгодный переход на следующий уровень — со скидкой 40%</h3>
+                        <p class="text-sm text-muted">
+                            Если вы стартовали с тарифа «Упаковка и набор» и выросли в полноценный центр с лицензией, мы переведём проект на тариф «Образовательная экосистема» со скидкой 40% — без потери данных и повторного погружения.
+                        </p>
+                    </div>
+                    <a href="#audit" class="bvi-cta-secondary touch-target px-5 py-3 rounded-full bg-paper hover:bg-line text-ink text-sm font-medium inline-flex items-center justify-center shrink-0 transition-colors">
+                        Узнать подробнее
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Как мы работаем -->
+        <section id="process" aria-labelledby="process-heading" class="py-16 sm:py-24 border-b border-line">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+                <div class="max-w-2xl space-y-3">
+                    <h2 id="process-heading" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em]">
+                        Как запускаем проект без задержек
+                    </h2>
+                    <p class="text-base text-muted">
+                        Вам не нужно становиться копирайтером или разбираться в приказах Рособрнадзора — мы разделили задачи так, чтобы сайт вышел в срок.
+                    </p>
+                </div>
+
+                <ol class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <li class="bvi-card p-7 rounded-3xl border border-line space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-board-blue">Шаг 1 · 40 минут</span>
+                            <span class="text-xl" aria-hidden="true">🎙️</span>
+                        </div>
+                        <h3 class="text-lg font-semibold">Интервью и материалы</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Созваниваемся под запись, задаём точные вопросы о вашем обучении и собираем исходники: программы, лицензию, фото занятий и частые вопросы родителей.
+                        </p>
+                    </li>
+
+                    <li class="bvi-card p-7 rounded-3xl border border-line space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-board-blue">Шаг 2 · Наша работа</span>
+                            <span class="text-xl" aria-hidden="true">✍️</span>
+                        </div>
+                        <h3 class="text-lg font-semibold">Тексты, дизайн и документы</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Превращаем сухие учебные планы в понятные описания курсов, собираем индивидуальный дизайн и оформляем обязательные разделы для школы.
+                        </p>
+                    </li>
+
+                    <li class="bvi-card p-7 rounded-3xl border border-line space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-board-green">Шаг 3 · Запуск и рост</span>
+                            <span class="text-xl" aria-hidden="true">🚀</span>
+                        </div>
+                        <h3 class="text-lg font-semibold">Публикация и поддержка</h3>
+                        <p class="text-sm text-muted leading-relaxed">
+                            Подключаем домен, формы заявок и аналитику, показываем, как менять цены и расписание самостоятельно, или берём обновление сайта на себя.
+                        </p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- 8. Бесплатный разбор проекта -->
+        <section id="audit" aria-labelledby="audit-heading" class="py-16 sm:py-24">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="bvi-card p-8 sm:p-12 rounded-[32px] bg-stone grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <h2 id="audit-heading" class="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight">
+                            Бесплатный разбор вашего проекта за 10 минут
+                        </h2>
+                        <p class="text-base text-muted leading-relaxed">
+                            Подойдёт и если сайт уже есть, и если вы только планируете запуск. Запишем короткое видео на 3–5 минут с конкретным планом:
+                        </p>
+                        <ol class="space-y-2.5 text-sm sm:text-base text-ink">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-board-green font-semibold" aria-hidden="true">1.</span>
+                                <span>Если сайт уже работает — покажем, где теряются заявки родителей и всё ли в порядке с обязательными документами.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-board-green font-semibold" aria-hidden="true">2.</span>
+                                <span>Если сайта ещё нет — предложим понятную структуру страниц под ваш курс или школу и оценим сроки запуска.</span>
+                            </li>
+                        </ol>
+
+                        <div class="pt-3 flex flex-wrap items-center gap-3">
+                            <a href="https://t.me/klassno_edu" target="_blank" rel="noopener noreferrer" class="bvi-cta-secondary touch-target inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-paper border border-line hover:border-ink text-ink text-sm font-medium transition-colors">
+                                <svg class="w-4 h-4 text-[#229ED9] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                                </svg>
+                                <span>Написать сразу в <span lang="en">Telegram</span> <span class="sr-only">(откроется в новой вкладке)</span></span>
+                            </a>
+                            <span class="text-xs text-muted">Отвечаем в течение дня</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bvi-card-inner bg-paper p-6 sm:p-8 rounded-3xl border border-line">
+                        <form id="audit-form" novalidate class="space-y-4">
+                            <div>
+                                <label for="client-name" class="block text-xs font-medium text-muted mb-1.5">
+                                    Ваше имя <span class="text-red-700" aria-hidden="true">*</span>
+                                </label>
+                                <input id="client-name"
+                                       type="text"
+                                       autocomplete="name"
+                                       required
+                                       aria-required="true"
+                                       aria-describedby="client-name-error"
+                                       placeholder="Анна"
+                                       class="touch-target w-full px-4 py-3 rounded-xl border border-line bg-paper text-sm focus:outline-none focus:border-ink transition-colors">
+                                <p id="client-name-error" class="text-xs text-red-700 font-medium mt-1" role="alert" aria-live="assertive" hidden></p>
+                            </div>
+
+                            <div>
+                                <label for="client-contact" class="block text-xs font-medium text-muted mb-1.5">
+                                    <span lang="en">Telegram</span> или телефон <span class="text-red-700" aria-hidden="true">*</span>
+                                </label>
+                                <input id="client-contact"
+                                       type="text"
+                                       autocomplete="tel"
+                                       required
+                                       aria-required="true"
+                                       aria-describedby="client-contact-error"
+                                       placeholder="@username или +7 (999) 000-00-00"
+                                       class="touch-target w-full px-4 py-3 rounded-xl border border-line bg-paper text-sm focus:outline-none focus:border-ink transition-colors">
+                                <p id="client-contact-error" class="text-xs text-red-700 font-medium mt-1" role="alert" aria-live="assertive" hidden></p>
+                            </div>
+
+                            <input type="hidden" id="selected-tariff" value="Разбор проекта">
+
+                            <div class="pt-1">
+                                <button type="submit" class="bvi-cta-primary touch-target w-full py-3.5 px-6 rounded-full bg-board-green text-white text-sm font-medium hover:opacity-95 transition-opacity">
+                                    Получить разбор
+                                </button>
+                            </div>
+
+                            <p class="text-xs text-muted text-center">
+                                Без навязчивых звонков — пришлём разбор в мессенджер.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Подвал -->
+    <footer class="border-t border-line py-10">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 text-sm text-muted">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                <a href="#main-content" class="touch-target inline-flex items-center gap-2.5 text-ink rounded-xl px-1" aria-label="классно — вернуться наверх">
+                    <svg class="logo-svg w-7 h-7 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="14" y="14" width="92" height="86" rx="16" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="6"/>
+                        <path d="M14 30C14 21.1634 21.1634 14 30 14H34V24H24V34H14V30Z" fill="#7D828A"/>
+                        <path d="M106 30C106 21.1634 98.8366 14 90 14H86V24H96V34H106V30Z" fill="#7D828A"/>
+                        <path d="M14 84C14 92.8366 21.1634 100 30 100H34V90H24V80H14V84Z" fill="#7D828A"/>
+                        <path d="M106 84C106 92.8366 98.8366 100 90 100H86V90H96V80H106V84Z" fill="#7D828A"/>
+                        <path d="M35 36V80H85" stroke="#2A9D54" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M43 70C53 60 62 58 72 48L82 38" stroke="#2A9D54" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M70 37H83V50" stroke="#2A9D54" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="26" y="96" width="68" height="8" rx="4" fill="#C4C8CE"/>
+                        <rect x="36" y="90" width="22" height="6" rx="3" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1"/>
+                        <rect x="36" y="90" width="8" height="6" rx="2.5" fill="#1F2937"/>
+                        <rect x="62" y="90" width="22" height="6" rx="3" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1"/>
+                        <rect x="62" y="90" width="8" height="6" rx="2.5" fill="#2563EB"/>
+                    </svg>
+                    <span class="text-lg font-semibold tracking-tight">классно</span>
+                </a>
+                <span class="hidden sm:inline text-line" aria-hidden="true">|</span>
+                <span>Сайты и упаковка для образовательных проектов</span>
+            </div>
+            <nav aria-label="Навигация в подвале">
+                <ul class="flex flex-wrap items-center gap-6">
+                    <li><a href="#approach" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Подход</a></li>
+                    <li><a href="#tariffs" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Тарифы</a></li>
+                    <li><a href="#support" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors">Поддержка</a></li>
+                    <li>
+                        <a href="https://t.me/klassno_edu" target="_blank" rel="noopener noreferrer" class="touch-target inline-flex items-center px-1 hover:text-ink transition-colors font-medium text-ink">
+                            <span lang="en">Telegram</span><span class="sr-only"> (откроется в новой вкладке)</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================
+        // 1. Контроллер версии для слабовидящих (без озвучки)
+        // =========================================================
+        (() => {
+            const STORAGE_KEY = 'ru_a11y_gost_state';
+            const DEFAULT_STATE = {
+                active: false,
+                size: 'normal',
+                theme: 'white-black',
+                img: 'on',
+                lh: 'normal',
+                ls: 'normal',
+                font: 'sans',
+            };
+
+            const root = document.documentElement;
+            const panel = document.getElementById('bvi-panel');
+            const toggleBtn = document.getElementById('bvi-toggle');
+            const resetBtn = document.getElementById('bvi-reset-btn');
+
+            let state = loadState();
+
+            function loadState() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                    if (saved) return { ...DEFAULT_STATE, ...saved };
+                } catch (e) {}
+                return window.__BVI_STATE__ ? { ...DEFAULT_STATE, ...window.__BVI_STATE__ } : { ...DEFAULT_STATE };
+            }
+
+            function saveState() {
+                window.__BVI_STATE__ = { ...state };
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {}
+            }
+
+            function applyState() {
+                if (state.active) {
+                    root.setAttribute('data-bvi', 'active');
+                    root.setAttribute('data-bvi-size', state.size);
+                    root.setAttribute('data-bvi-theme', state.theme);
+                    root.setAttribute('data-bvi-img', state.img);
+                    root.setAttribute('data-bvi-lh', state.lh);
+                    root.setAttribute('data-bvi-ls', state.ls);
+                    root.setAttribute('data-bvi-font', state.font);
+
+                    if (toggleBtn) {
+                        toggleBtn.setAttribute('aria-label', 'Обычная версия сайта');
+                        toggleBtn.setAttribute('title', 'Обычная версия сайта');
+                    }
+                } else {
+                    root.removeAttribute('data-bvi');
+                    root.removeAttribute('data-bvi-size');
+                    root.removeAttribute('data-bvi-theme');
+                    root.removeAttribute('data-bvi-img');
+                    root.removeAttribute('data-bvi-lh');
+                    root.removeAttribute('data-bvi-ls');
+                    root.removeAttribute('data-bvi-font');
+
+                    if (panel) panel.hidden = true;
+                    if (toggleBtn) {
+                        toggleBtn.setAttribute('aria-expanded', 'false');
+                        toggleBtn.setAttribute('aria-label', 'Версия для слабовидящих');
+                        toggleBtn.setAttribute('title', 'Версия для слабовидящих (Alt+V)');
+                    }
+                }
+
+                syncButtonsAria();
+                saveState();
+            }
+
+            function syncButtonsAria() {
+                if (!panel) return;
+                panel.querySelectorAll('[data-bvi-action]').forEach((btn) => {
+                    const action = btn.dataset.bviAction;
+                    const val = btn.dataset.bviVal;
+                    btn.setAttribute('aria-pressed', String(state[action] === val));
+                });
+            }
+
+            toggleBtn?.addEventListener('click', () => {
+                if (!panel) return;
+                if (!state.active) {
+                    state.active = true;
+                    applyState();
+                    panel.hidden = false;
+                    toggleBtn.setAttribute('aria-expanded', 'true');
+                } else {
+                    const isOpening = panel.hidden;
+                    panel.hidden = !isOpening;
+                    toggleBtn.setAttribute('aria-expanded', String(isOpening));
+                }
+            });
+
+            resetBtn?.addEventListener('click', () => {
+                state = { ...DEFAULT_STATE, active: false };
+                applyState();
+                toggleBtn?.focus();
+            });
+
+            panel?.addEventListener('click', (event) => {
+                const btn = event.target.closest('[data-bvi-action]');
+                if (!btn) return;
+                const { bviAction, bviVal } = btn.dataset;
+                state[bviAction] = bviVal;
+                applyState();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && panel && !panel.hidden) {
+                    panel.hidden = true;
+                    toggleBtn?.setAttribute('aria-expanded', 'false');
+                    toggleBtn?.focus();
+                }
+            });
+
+            applyState();
+        })();
+
+        // =========================================================
+        // 2. Выбор тарифа и доступное уведомление #toast
+        // =========================================================
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            if (!toast || !toastText) return;
+
+            toastText.textContent = msg;
+            toast.hidden = false;
+            requestAnimationFrame(() => {
+                toast.classList.remove('-translate-y-6', 'opacity-0');
+            });
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('-translate-y-6', 'opacity-0');
+                setTimeout(() => {
+                    toast.hidden = true;
+                    toastText.textContent = '';
+                }, 300);
+            }, 3000);
+        }
+
+        function selectTariff(name) {
+            document.getElementById('selected-tariff').value = name;
+            document.getElementById('audit').scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+            });
+            showToast(`Выбран формат: «${name}»`);
+            setTimeout(() => document.getElementById('client-name')?.focus({ preventScroll: true }), 350);
+        }
+
+        // =========================================================
+        // 3. Доступное мобильное меню (ARIA + Esc)
+        // =========================================================
+        (function initMobileNav() {
+            const burgerBtn = document.getElementById('burger-btn');
+            const mobileNav = document.getElementById('mobile-nav');
+            const icon = document.getElementById('mobile-nav-icon');
+            if (!burgerBtn || !mobileNav) return;
+
+            function setMenuOpen(isOpen) {
+                mobileNav.hidden = !isOpen;
+                burgerBtn.setAttribute('aria-expanded', String(isOpen));
+                burgerBtn.setAttribute('aria-label', isOpen ? 'Закрыть меню навигации' : 'Открыть меню навигации');
+                if (icon) icon.textContent = isOpen ? '✕' : '☰';
+            }
+
+            burgerBtn.addEventListener('click', () => {
+                const isOpen = burgerBtn.getAttribute('aria-expanded') === 'true';
+                setMenuOpen(!isOpen);
+            });
+
+            mobileNav.querySelectorAll('.mobile-nav-link').forEach((link) => {
+                link.addEventListener('click', () => setMenuOpen(false));
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && burgerBtn.getAttribute('aria-expanded') === 'true') {
+                    setMenuOpen(false);
+                    burgerBtn.focus();
+                }
+            });
+        })();
+
+        // =========================================================
+        // 4. Доступная валидация формы (ГОСТ Р 52872-2019 / WAI-ARIA)
+        // =========================================================
+        (function initAuditForm() {
+            const form = document.getElementById('audit-form');
+            const nameInput = document.getElementById('client-name');
+            const nameError = document.getElementById('client-name-error');
+            const contactInput = document.getElementById('client-contact');
+            const contactError = document.getElementById('client-contact-error');
+            if (!form || !nameInput || !contactInput) return;
+
+            function setFieldError(input, errorEl, message) {
+                if (message) {
+                    input.setAttribute('aria-invalid', 'true');
+                    input.classList.add('border-red-700');
+                    errorEl.textContent = message;
+                    errorEl.hidden = false;
+                } else {
+                    input.removeAttribute('aria-invalid');
+                    input.classList.remove('border-red-700');
+                    errorEl.textContent = '';
+                    errorEl.hidden = true;
+                }
+            }
+
+            nameInput.addEventListener('input', () => {
+                if (nameInput.value.trim()) setFieldError(nameInput, nameError, '');
+            });
+
+            contactInput.addEventListener('input', () => {
+                if (contactInput.value.trim()) setFieldError(contactInput, contactError, '');
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nameVal = nameInput.value.trim();
+                const contactVal = contactInput.value.trim();
+                let firstInvalid = null;
+
+                if (!nameVal) {
+                    setFieldError(nameInput, nameError, 'Укажите ваше имя, чтобы мы знали, как к вам обратиться.');
+                    firstInvalid = nameInput;
+                } else {
+                    setFieldError(nameInput, nameError, '');
+                }
+
+                if (!contactVal) {
+                    setFieldError(contactInput, contactError, 'Укажите Telegram или номер телефона для отправки разбора.');
+                    if (!firstInvalid) firstInvalid = contactInput;
+                } else {
+                    setFieldError(contactInput, contactError, '');
+                }
+
+                if (firstInvalid) {
+                    firstInvalid.focus();
+                    return;
+                }
+
+                showToast(`Спасибо, ${nameVal}! Заявка принята.`);
+                form.reset();
+            });
+        })();
+
+        // =========================================================
+        // 5. Плавная физическая анимация кривой и наконечника стрелки
+        // =========================================================
+        (function initLogoAnimation() {
+            const logo = document.getElementById('header-logo');
+            const curve = document.getElementById('logo-board-curve');
+            const head = document.getElementById('logo-board-head');
+            const underlinePath = document.getElementById('logo-underline-path');
+            if (!logo || !curve || !head) return;
+
+            const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const BASE_ANGLE = Math.atan2(38 - 58, 82 - 62);
+
+            const restState = { c1x: 53, c1y: 60, c2x: 62, c2y: 58, ex: 82, ey: 38 };
+            const dipState  = { c1x: 51, c1y: 48, c2x: 64, c2y: 48, ex: 80, ey: 53 };
+            const peakState = { c1x: 55, c1y: 71, c2x: 67, c2y: 63, ex: 84, ey: 31 };
+
+            let mode = 'idle';
+            let progress = 0;
+            let currentPose = { ...restState };
+            let startPose = { ...restState };
+            let lastTime = 0;
+            let rafId = null;
+            let touchResetTimer = null;
+
+            function easeInOutCubic(x) {
+                return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            }
+
+            function easeOutCubic(x) {
+                return 1 - Math.pow(1 - x, 3);
+            }
+
+            function lerpState(a, b, k) {
+                const lerp = (v1, v2) => v1 + (v2 - v1) * k;
+                return {
+                    c1x: lerp(a.c1x, b.c1x),
+                    c1y: lerp(a.c1y, b.c1y),
+                    c2x: lerp(a.c2x, b.c2x),
+                    c2y: lerp(a.c2y, b.c2y),
+                    ex:  lerp(a.ex, b.ex),
+                    ey:  lerp(a.ey, b.ey)
+                };
+            }
+
+            function sampleHoverPose(p) {
+                const split = 0.36;
+                if (p <= split) {
+                    return lerpState(startPose, dipState, easeInOutCubic(p / split));
+                }
+                return lerpState(dipState, peakState, easeInOutCubic((p - split) / (1 - split)));
+            }
+
+            function renderPose(s) {
+                currentPose = s;
+                curve.setAttribute(
+                    'd',
+                    `M43 70C${s.c1x.toFixed(2)} ${s.c1y.toFixed(2)} ${s.c2x.toFixed(2)} ${s.c2y.toFixed(2)} ${s.ex.toFixed(2)} ${s.ey.toFixed(2)}`
+                );
+                const tangentAngle = Math.atan2(s.ey - s.c2y, s.ex - s.c2x);
+                const deltaDeg = ((tangentAngle - BASE_ANGLE) * 180) / Math.PI;
+                const dx = (s.ex - 82).toFixed(2);
+                const dy = (s.ey - 38).toFixed(2);
+                head.setAttribute(
+                    'transform',
+                    `translate(${dx} ${dy}) rotate(${deltaDeg.toFixed(2)} 82 38)`
+                );
+            }
+
+            function setTouchUnderline(active) {
+                if (!underlinePath) return;
+                if (active) {
+                    underlinePath.style.opacity = '0.45';
+                    underlinePath.style.strokeDashoffset = '0';
+                } else {
+                    underlinePath.style.opacity = '';
+                    underlinePath.style.strokeDashoffset = '';
+                }
+            }
+
+            function startHoverAnim() {
+                if (reducedMotionQuery.matches) return;
+                startPose = { ...currentPose };
+                progress = 0;
+                mode = 'hover';
+                if (!rafId) {
+                    lastTime = 0;
+                    rafId = requestAnimationFrame(tick);
+                }
+            }
+
+            function startReturnAnim() {
+                if (reducedMotionQuery.matches) return;
+                startPose = { ...currentPose };
+                progress = 0;
+                mode = 'return';
+                if (!rafId) {
+                    lastTime = 0;
+                    rafId = requestAnimationFrame(tick);
+                }
+            }
+
+            function tick(now) {
+                if (!lastTime) lastTime = now;
+                const dt = Math.min((now - lastTime) / 1000, 0.05);
+                lastTime = now;
+
+                if (mode === 'hover') {
+                    progress = Math.min(1, progress + dt * 1.5);
+                    renderPose(sampleHoverPose(progress));
+                    if (progress >= 1) {
+                        mode = 'idle';
+                        rafId = null;
+                        lastTime = 0;
+                        return;
+                    }
+                } else if (mode === 'return') {
+                    progress = Math.min(1, progress + dt * 2.3);
+                    renderPose(lerpState(startPose, restState, easeOutCubic(progress)));
+                    if (progress >= 1) {
+                        mode = 'idle';
+                        rafId = null;
+                        lastTime = 0;
+                        return;
+                    }
+                }
+
+                rafId = requestAnimationFrame(tick);
+            }
+
+            logo.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'mouse') startHoverAnim();
+            });
+
+            logo.addEventListener('pointerleave', (e) => {
+                if (e.pointerType === 'mouse') startReturnAnim();
+            });
+
+            logo.addEventListener('pointerdown', (e) => {
+                if (e.pointerType !== 'mouse') {
+                    clearTimeout(touchResetTimer);
+                    setTouchUnderline(true);
+                    startHoverAnim();
+                    touchResetTimer = setTimeout(() => {
+                        setTouchUnderline(false);
+                        startReturnAnim();
+                    }, 950);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
